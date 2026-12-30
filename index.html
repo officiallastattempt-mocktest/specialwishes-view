@@ -28,5 +28,8 @@ async function login(id,dob){
  }catch(e){$("msg").textContent=e.message;$("go").disabled=false}}
 $("go").onclick=()=>{const id=$("id").value.trim().padStart(5,"0"),dob=$("dob").value;
  if(!Number(id)||!dob)return $("msg").textContent="ID aur birthday dono daalein.";login(id,dob)};
-try{const s=JSON.parse(localStorage.getItem("sw_login"));if(s){$("id").value=s.id;$("dob").value=s.dob;login(s.id,s.dob)}}catch(e){}
+let s=null;try{s=JSON.parse(localStorage.getItem("sw_login"))}catch(e){}
+const q=new URLSearchParams(location.search).get("id");
+if(q)$("id").value=q;
+if(s&&(!q||Number(q)===Number(s.id))){$("id").value=s.id;$("dob").value=s.dob;login(s.id,s.dob)}
 </script></body></html>
