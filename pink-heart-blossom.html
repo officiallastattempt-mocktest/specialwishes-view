@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pink Heart Blossom</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{font-family:Quicksand,sans-serif;background:linear-gradient(#ffe3ec,#ffc2d6 50%,#ff8fb1);color:#7a0f3f;text-align:center;overflow-x:hidden}
+h1,h2{font-family:'Dancing Script',cursive}h1{font-size:3.2rem}h2{font-size:2.3rem;margin-bottom:16px}
+section{min-height:80vh;padding:40px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#gate{position:fixed;inset:0;z-index:9;background:radial-gradient(#ff8fb1,#ad1457);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:.8s}
+#gate.gone{opacity:0;transform:scale(1.4);pointer-events:none}
+button{font:700 1.1rem Quicksand;border:0;background:none;color:inherit;cursor:pointer}
+#open{font-size:6rem;animation:beat 1s infinite}@keyframes beat{50%{transform:scale(1.2)}}
+figure{background:#fff;padding:10px 10px 36px;border-radius:8px;box-shadow:0 14px 30px #ad145755;width:min(82vw,340px);margin:22px 0;opacity:0;transform:translateY(80px) rotate(-12deg) scale(.7);transition:1s cubic-bezier(.2,1.4,.4,1)}
+figure.show{opacity:1;transform:rotate(-3deg)}figure:nth-of-type(even).show{transform:rotate(3deg)}
+figure img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}figcaption{font:700 1.4rem 'Dancing Script';margin-top:8px}
+#sky{position:relative;width:100%;max-width:420px;height:360px;overflow:hidden}
+.bal{position:absolute;font-size:4rem;animation:float 3s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-35px) rotate(8deg)}}
+.fx{position:fixed;pointer-events:none;z-index:8;animation:burst 1s ease-out forwards}@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(180deg);opacity:0}}
+.petal{position:fixed;top:-40px;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translate(60px,110vh) rotate(360deg)}}
+#cake{font-size:7rem}
+@media(prefers-reduced-motion:reduce){.petal,.bal,#open{animation:none}.petal{display:none}}
+</style></head><body>
+<div id="gate"><h1 id="gt">Loading your surprise…</h1><button id="open" aria-label="Open surprise" hidden>💖</button><p id="tip"></p></div>
+<section><h1>Happy Birthday<br><span id="name"></span> 🌸</h1><p id="type" style="font-size:1.2rem;margin-top:16px;min-height:4em"></p><p>⬇ scroll karein</p></section>
+<section id="album"><h2>Our beautiful memories</h2></section>
+<section><h2>Saare balloons phodo 🎈</h2><div id="sky"></div><h2 id="secret" aria-live="polite"></h2></section>
+<section><h2 id="wt">Ek wish maango…</h2><button id="cake" aria-label="Blow the candle">🎂</button><p id="ct">Cake par tap karke candle bujhayein</p><h2 id="end" style="margin-top:30px"></h2></section>
+<button id="out" style="margin:20px">Logout</button>
+<script>
+const API="";  // wahi Apps Script /exec URL
+const $=i=>document.getElementById(i),rnd=n=>Math.random()*n;
+const CAP=["Yeh muskaan 😊","Khaas pal ✨","Dil ke kareeb 💗","Hamesha yaad 🌷","Pyaari si yaad","Tum aur khushiyan","Kya din tha!","Sabse pyaare 🥰","Meri favourite","Aise hi hanste raho","To be continued… 💞"];
+const out=()=>{localStorage.removeItem("sw_login");location.replace("index.html")};
+function el(tag,cls,text){const e=document.createElement(tag);e.className=cls;e.textContent=text||"";return e}
+function burst(x,y){for(let i=0;i<18;i++){const h=el("span","fx",["💖","🌸","💗","✨"][i%4]);h.style.cssText=`left:${x}px;top:${y}px;font-size:${14+rnd(22)}px;--x:${rnd(300)-150}px;--y:${rnd(300)-180}px`;document.body.append(h);setTimeout(()=>h.remove(),1000)}}
+function petal(){const p=el("span","petal",rnd(1)<.6?"🌸":"💕");p.style.cssText=`left:${rnd(100)}vw;font-size:${12+rnd(20)}px;animation-duration:${5+rnd(5)}s`;document.body.append(p);setTimeout(()=>p.remove(),10000)}
+function type(t){let i=0;const id=setInterval(()=>{$("type").textContent=t.slice(0,++i);if(i>=t.length)clearInterval(id)},45)}
+function build(d){
+ $("name").textContent=d.wish;
+ const see=new IntersectionObserver(a=>a.forEach(x=>x.isIntersecting&&x.target.classList.add("show")),{threshold:.2});
+ d.photos.forEach((p,i)=>{const f=el("figure",""),img=el("img","");img.src="data:image/jpeg;base64,"+p;img.alt="Memory "+(i+1);
+  f.append(img,el("figcaption","",CAP[i]));f.onclick=e=>burst(e.clientX,e.clientY);$("album").append(f);see.observe(f)});
+ const words=["You","are","so","very","special","to","me","💖"];let left=words.length;
+ words.forEach((w,i)=>{const b=el("button","bal","🎈");b.setAttribute("aria-label","Pop balloon");
+  b.style.cssText=`left:${(i%3)*32+4}%;top:${Math.floor(i/3)*105+35}px;animation-delay:-${rnd(3)}s;filter:hue-rotate(${rnd(60)-30}deg)`;
+  b.onclick=e=>{burst(e.clientX,e.clientY);b.remove();if(!--left)$("secret").textContent=words.join(" ")};$("sky").append(b)});
+ $("cake").onclick=e=>{burst(e.clientX,e.clientY);$("cake").textContent="🍰";$("wt").textContent="Aapki wish poori ho! 🌟";$("ct").textContent="";
+  $("end").textContent="With all my love, "+d.from+" 💌";for(let i=0;i<40;i++)setTimeout(petal,i*80)};
+ $("gt").textContent=d.wish+", yeh aapke liye hai";$("tip").textContent="Dil par tap karein";$("open").hidden=false;
+ $("open").onclick=e=>{burst(e.clientX,e.clientY);$("gate").classList.add("gone");setInterval(petal,500);
+  type(`${d.wish}, aaj ka din tumhara hai. Tumhari har muskaan, har sapna khil uthe, bilkul in phoolon ki tarah. ❤️ From ${d.from}`)}}
+document.addEventListener("contextmenu",e=>e.preventDefault());
+$("out").onclick=out;
+(async()=>{let s;try{s=JSON.parse(localStorage.getItem("sw_login"))}catch(e){}
+ if(!s)return out();
+ try{const r=await(await fetch(API,{method:"POST",body:JSON.stringify({action:"view",...s,photos:true})})).json();
+  if(!r.ok){if(/galat|expire|pending/.test(r.error))return out();throw Error(r.error)}
+  build(r)}catch(e){$("gt").textContent="Load nahi hua, page refresh karein";$("tip").textContent=e.message}})();
+</script></body></html>
