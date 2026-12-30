@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Surprise | Specialwishes</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#ff8fb1,#ad1457)}
+.box{background:#fff5f8;color:#6b0f3a;border-radius:28px;padding:28px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 40px #0004}
+h1{font-family:Georgia,serif;margin:8px 0}.h{font-size:3.5rem;animation:b 1.2s infinite}@keyframes b{50%{transform:scale(1.18)}}
+label{display:block;text-align:left;font-weight:700;margin:14px 0 4px}
+input,button{width:100%;padding:13px;border-radius:14px;font-size:1rem;border:2px solid #f8bbd0}
+button{background:#c2185b;color:#fff;font-weight:700;margin-top:18px;border:0}#msg{margin-top:12px;font-weight:700}
+</style></head><body>
+<div class="box"><div class="h">💝</div><h1>Aapke liye ek surprise hai</h1><p>Message mein mili ID aur birthday daalein.</p>
+<label for="id">Project ID</label><input id="id" inputmode="numeric" placeholder="00001" maxlength="5">
+<label for="dob">Birthday</label><input id="dob" type="date">
+<button id="go">Open my surprise 🎁</button><p id="msg" role="status"></p></div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbxVW36o4Z_MvGgjxMb5sD22nS8MT3ddRytMl0hJX56xk6BfW4VQLA3oD8RChghwnPANmQ/exec";  // wahi Apps Script /exec URL
+// naya template = yahan ek line
+const PAGES={"Pink Heart Blossom":"pink-heart-blossom.html"};
+const $=i=>document.getElementById(i);
+async function login(id,dob){
+ $("msg").textContent="Check ho raha hai…";$("go").disabled=true;
+ try{const r=await(await fetch(API,{method:"POST",body:JSON.stringify({action:"view",id,dob})})).json();
+  if(!r.ok){if(/galat|expire/.test(r.error))localStorage.removeItem("sw_login");throw Error(r.error)}
+  localStorage.setItem("sw_login",JSON.stringify({id,dob}));
+  location.replace(PAGES[r.template]||"pink-heart-blossom.html");
+ }catch(e){$("msg").textContent=e.message;$("go").disabled=false}}
+$("go").onclick=()=>{const id=$("id").value.trim().padStart(5,"0"),dob=$("dob").value;
+ if(!Number(id)||!dob)return $("msg").textContent="ID aur birthday dono daalein.";login(id,dob)};
+try{const s=JSON.parse(localStorage.getItem("sw_login"));if(s){$("id").value=s.id;$("dob").value=s.dob;login(s.id,s.dob)}}catch(e){}
+</script></body></html>
