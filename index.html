@@ -29,7 +29,8 @@ async function login(id,dob){
 $("go").onclick=()=>{const id=$("id").value.trim().padStart(5,"0"),dob=$("dob").value;
  if(!Number(id)||!dob)return $("msg").textContent="ID aur birthday dono daalein.";login(id,dob)};
 let s=null;try{s=JSON.parse(localStorage.getItem("sw_login"))}catch(e){}
-const q=new URLSearchParams(location.search).get("id");
-if(q)$("id").value=q;
-if(s&&(!q||Number(q)===Number(s.id))){$("id").value=s.id;$("dob").value=s.dob;login(s.id,s.dob)}
+const p=new URLSearchParams(location.search),q=p.get("id"),b=p.get("dob");
+if(q&&b){$("id").value=q;$("dob").value=b;login(q,b)}
+else if(q&&(!s||Number(q)!==Number(s.id))){$("id").value=q}
+else if(s){$("id").value=s.id;$("dob").value=s.dob;login(s.id,s.dob)}
 </script></body></html>
