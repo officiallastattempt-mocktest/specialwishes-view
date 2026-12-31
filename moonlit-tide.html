@@ -31,7 +31,7 @@
 <button class="next" id="next">Next scene →</button><div class="brand">SPECIALWISHES.IN</div>
 <script>
 "use strict";
-const API="PASTE_EXEC_URL_HERE";
+const API="https://script.google.com/macros/s/AKfycbxVW36o4Z_MvGgjxMb5sD22nS8MT3ddRytMl0hJX56xk6BfW4VQLA3oD8RChghwnPANmQ/exec";
 const DEMO=new URLSearchParams(location.search).get("demo")==="1";
 const $=id=>document.getElementById(id);
 let data={wish:"Alex",from:"Someone who cares",template:"moonlit-tide",photos:[]},scene=0,raf=0,audioCtx=null,musicTimer=null,musicGain=null,musicOn=false,recording=false;
