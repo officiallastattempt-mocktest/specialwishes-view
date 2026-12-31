@@ -136,7 +136,7 @@ cancelAnimationFrame(raf);const c=document.createElement("canvas");c.width=540;c
  const type=["video/mp4","video/webm"].find(t=>MediaRecorder.isTypeSupported(t)),m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:2.5e6}),parts=[],total=S.reduce((a,s)=>a+s[0],0),t0=performance.now();
  m.ondataavailable=e=>parts.push(e.data);
  m.onstop=()=>{master.disconnect(dest);rec=false;if(!$("pv"))return;const u=URL.createObjectURL(new Blob(parts,{type}));$("pv").innerHTML=`<video src="${u}" controls playsinline></video><br><a class="dl" href="${u}" download="thank-you.${type.includes("mp4")?"mp4":"webm"}">Download video</a>`;$("vs").textContent="Your video is ready";$("vb").disabled=false};
- let last=0;m.start();(function draw(now=0){if(now&&now-last<32)return requestAnimationFrame(draw);last=now;const t=(performance.now()-t0)/1000;let u=t,i=0;while(i<S.length-1&&u>=S[i][0])u-=S[i++][0];S[i][1](Math.min(u,S[i][0]));
+ let last=0;m.start();(function draw(now=0){if(now&&now-last<32)return requestAnimationFrame(draw);last=now;const t=(performance.now()-t0)/1000;let u=t,i=0;while(i<S.length-1&&u>=S[i][0])u-=S[i++][0];S[i][1](Math.min(u,S[i][0]));x.font="500 24px Outfit,sans-serif";x.textAlign="center";x.fillStyle="#fff6ea";x.fillText("Specialwishes.in",w/2,675);
   if($("vs"))$("vs").textContent=`Creating video ${Math.min(99,t/total*100|0)}%. Keep this screen open.`;if(t<total)requestAnimationFrame(draw);else m.stop()})()}
 const PAGES=[start,notePage,firePage,post,arrowPage,vasePage,scratch,gallery,cakePage,finale];
 /* load */
