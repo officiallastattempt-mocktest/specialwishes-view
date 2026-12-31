@@ -154,7 +154,7 @@ async function video(){if(rec)return;if(!window.MediaRecorder||!HTMLCanvasElemen
  m.ondataavailable=e=>parts.push(e.data);
  m.onstop=()=>{master.disconnect(dest);rec=false;const file=new File(parts,name,{type}),a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;a.click();if(!$("vs"))return;$("vs").textContent="Video saved ✅";$("vb").disabled=false;
   if(navigator.canShare?.({files:[file]})&&!$("sh")){$("vs").insertAdjacentHTML("afterend",'<button id="sh">📲 Share to status</button>');$("sh").onclick=()=>navigator.share({files:[file]}).catch(()=>{})}};
- m.start();(function draw(){const t=(performance.now()-t0)/1000;let u=t,i=0;while(i<S.length-1&&u>=S[i][0])u-=S[i++][0];if(i!==last){last=i;chime()}
+ m.start();(function draw(){const t=(performance.now()-t0)/1000;let u=t,i=0;while(i<S.length-1&&u>=S[i][0])u-=S[i++][0];
   S[i][1](Math.min(u,S[i][0]));x.fillStyle="#2a0620";x.fillRect(0,0,720,1280);x.drawImage(off,0,160);text(x,"A gift from "+D.from,360,105,54);text(x,"Specialwishes.in 💖",360,1215,44);
   if($("vs"))$("vs").textContent=`Creating video… ${Math.min(99,t/total*100|0)}% (keep this screen open)`;
   if(t<total)requestAnimationFrame(draw);else m.stop()})()}
