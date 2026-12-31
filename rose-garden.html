@@ -30,7 +30,7 @@ button,a.b{font:700 16px Quicksand,sans-serif;border:0;border-radius:40px;paddin
 <div id="out" class="full" hidden></div>
 <div id="load" class="full"><h1>Rose Garden</h1><p id="pct">Loading 0%</p><div id="bar"><i></i></div><button id="retry" hidden>Retry</button></div>
 <script>
-const API="PASTE_EXEC_URL_HERE";
+const API="https://script.google.com/macros/s/AKfycbxVW36o4Z_MvGgjxMb5sD22nS8MT3ddRytMl0hJX56xk6BfW4VQLA3oD8RChghwnPANmQ/exec";
 const $=id=>document.getElementById(id),cv=$('c'),vid=$('vid'),rnd=Math.random,PI=Math.PI,TAU=PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 let C=cv.getContext('2d'),X=C,W,H,K,OX,OY,D,raf,idx=0,S={},t0=0,rec=null,photos=[],first='',url;
 const demo=new URLSearchParams(location.search).get('demo')==='1';
