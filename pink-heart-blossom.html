@@ -48,62 +48,117 @@ const nextBtn=()=>{if(!$("nx"))$("s").insertAdjacentHTML("beforeend",'<button id
 function start(){show(`<h1>${esc(D.wish)}, ready?</h1><button class="sw" id="sw" aria-label="Turn on"><i></i></button><p>Switch on the magic ✨</p>`);
  $("sw").onclick=()=>{$("sw").onclick=null;$("sw").classList.add("on");document.documentElement.requestFullscreen?.().catch(()=>{});
   ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);chime();later(song,900);later(next,1300)}}
-function flowers(){show(`<h2>A garden blooms for you</h2><canvas id="c"></canvas>`);
- const c=$("c"),x=c.getContext("2d"),H=420;c.width=W;c.height=H;
- const sp=document.createElement("canvas");sp.width=sp.height=20;const s=sp.getContext("2d");s.fillStyle="#e91e63";for(let i=0;i<5;i++){s.beginPath();s.arc(10+5*Math.cos(i*1.256),10+5*Math.sin(i*1.256),4.5,0,7);s.fill()}s.fillStyle="#ffd54f";s.beginPath();s.arc(10,10,3,0,7);s.fill();
- const t=document.createElement("canvas");t.width=W;t.height=H;const y=t.getContext("2d"),name=D.wish.split(" ")[0];let fs=110;do{y.font=`bold ${fs--}px sans-serif`}while(y.measureText(name).width>W-20);
- y.textAlign="center";y.fillText(name,W/2,H/2);const px=y.getImageData(0,0,W,H).data,to=[];for(let j=0;j<H;j+=6)for(let i=0;i<W;i+=6)if(px[(j*W+i)*4+3]>128)to.push([i,j]);
- const f=to.map(p=>{const a=rnd(6.28),r=Math.sqrt(rnd(1))*W/36,h=16*Math.sin(a)**3,v=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);return{x:W/2+h*r*(.7+rnd(.3))*1.1,y:150-v*r*.8,to:p,d:rnd(2200)}});
- const t0=performance.now();let said=0;
- (function draw(now){const e=now-t0;x.clearRect(0,0,W,H);
-  if(e<5500){x.strokeStyle="#6d3b2f";x.lineCap="round";const g=Math.max(0,Math.min(1,e/1500));[[0,0,0,-190,18],[0,-100,-80,-200,8],[0,-120,85,-215,8]].forEach(([a,b,u,v,w])=>{x.lineWidth=w;x.beginPath();x.moveTo(W/2+a,H+b);x.lineTo(W/2+a+(u-a)*g,H+b+(v-b)*g);x.stroke()})}
-  else if(!said){said=1;chime()}
-  f.forEach(p=>{const s=Math.max(0,Math.min(1,(e-1200-p.d)/500)),m=Math.max(0,Math.min(1,(e-5500-p.d/3)/1500)),k=m*m*(3-2*m),z=18*s*(1-.45*k);x.drawImage(sp,p.x+(p.to[0]-p.x)*k-z/2,p.y+(p.to[1]-p.y)*k-z/2,z,z)});
-  if(e<8000)raf=requestAnimationFrame(draw);else nextBtn()})(t0)}
+/* graphics */
+const R=i=>{const v=Math.sin(i*99.7)*1e4;return v-Math.floor(v)},clamp=v=>Math.max(0,Math.min(1,v)),back=k=>1+2.7*(k-1)**3+1.7*(k-1)**2,PI=Math.PI,COL=["#ff2f7d","#ff6fa5","#ffa6c9","#ffd1e1","#e0115f"];
+const first=()=>D.wish.trim().split(" ")[0].toUpperCase();
+function bg(x,a,b){const g=x.createLinearGradient(0,0,0,480);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,360,480)}
+function text(x,t,px,py,s,col="#fff"){x.font=`700 ${s}px 'Dancing Script',cursive`;x.textAlign="center";x.fillStyle=col;x.fillText(t,px,py,340)}
+function oval(x,px,py,rx,ry,col,rot=0){x.fillStyle=col;x.beginPath();x.ellipse(px,py,rx,ry,rot,0,7);x.fill()}
+function shine(x,px,py,r,col){const g=x.createRadialGradient(px-r*.35,py-r*.45,r*.05,px,py,r*1.3);g.addColorStop(0,"#fff");g.addColorStop(.3,col);g.addColorStop(1,"#7a0a3a");return g}
+function flower(x,px,py,r,col,rot=0){if(r<=0)return;x.save();x.translate(px,py);x.rotate(rot);for(let i=0;i<5;i++){x.rotate(PI*.4);oval(x,0,-r*.55,r*.42,r*.6,col)}oval(x,0,0,r*.3,r*.3,"#ffd54f");x.restore()}
+const cache={};
+function pts(t,cy){const key=t+cy;if(cache[key])return cache[key];const c=document.createElement("canvas");c.width=360;c.height=480;const y=c.getContext("2d");let s=100;do{y.font=`bold ${s--}px sans-serif`}while(y.measureText(t).width>320);y.textAlign="center";y.textBaseline="middle";y.fillText(t,180,cy);const d=y.getImageData(0,0,360,480).data,a=[];for(let j=0;j<480;j+=5)for(let i=0;i<360;i+=5)if(d[(j*360+i)*4+3]>128)a.push([i,j]);return cache[key]=a}
+function branch(x,px,py,a,len,w,depth,g){const k=clamp(g-depth);if(!k)return;const ex=px+Math.sin(a)*len*k,ey=py-Math.cos(a)*len*k;x.strokeStyle=depth<2?"#8d5a4a":"#b57b66";x.lineWidth=w;x.lineCap="round";x.beginPath();x.moveTo(px,py);x.quadraticCurveTo((px+ex)/2+w/2,(py+ey)/2,ex,ey);x.stroke();if(depth<4){branch(x,ex,ey,a-.5,len*.76,w*.65,depth+1,g);branch(x,ex,ey,a+.45,len*.76,w*.65,depth+1,g)}}
+function tree(x,t){bg(x,"#12041f","#6a1850");for(let i=0;i<60;i++)oval(x,R(i)*360,R(i+7)*300,1,1,`rgba(255,255,255,${.3+.7*Math.abs(Math.sin(t*2+i))})`);
+ oval(x,180,465,170,22,"#3d0c33");x.globalAlpha=1-clamp(t-5);branch(x,180,465,0,110,20,0,t*2);x.globalAlpha=1;
+ const to=pts(first(),200),n=Math.max(380,to.length);
+ for(let i=0;i<n;i++){const a=R(i)*6.283,r=Math.sqrt(R(i+1))*10,hx=16*Math.sin(a)**3,hy=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a),s=clamp((t-1.5-R(i+2)*2.3)*2),m=clamp((t-5-R(i+3)*.8)/1.4),k=m*m*(3-2*m),px=180+hx*r,py=175-hy*r,p=to[i%to.length]||[px,py];
+  flower(x,px+(p[0]-px)*k+Math.sin(t*2+i)*1.5*(1-k),py+(p[1]-py)*k,s&&back(s)*(9-4.5*k),COL[i%5],i+t*.3)}
+ for(let i=0;i<24;i++)oval(x,(R(i)*360+Math.sin(t+i)*25),(R(i+9)*480+t*(25+i))%480,5,3,COL[i%5],t+i);
+ if(t>7)text(x,"Blooming just for you",180,330,32)}
+function rose(x,px,py,r,col){if(r<=0)return;for(let k=0;k<4;k++){const s=r*(1-k*.22);for(let i=0;i<5;i++){const a=i*PI*.4+k*.7,cx=px+Math.cos(a)*s*.45,cy=py+Math.sin(a)*s*.45;oval(x,cx,cy,s*.62,s*.62,shine(x,cx,cy,s*.8,col));}}x.strokeStyle="#7a0a3a";x.lineWidth=1.5;x.beginPath();for(let a=0;a<11;a+=.3)x.lineTo(px+Math.cos(a)*a*r*.025,py+Math.sin(a)*a*r*.025);x.stroke()}
+const BQ=[[180,120],[118,150],[244,148],[82,205],[150,200],[215,198],[280,208],[122,255],[182,262],[242,254]];
+function bouquet(x,t){bg(x,"#fff0f5","#ffb6cf");BQ.forEach(([a,b],i)=>{x.strokeStyle="#2e7d32";x.lineWidth=5;x.beginPath();x.moveTo(180,390);x.quadraticCurveTo(a,330,a,b);x.stroke();oval(x,a+(a<180?-24:24),b+34,28,11,"#43a047",a<180?.6:-.6)});
+ BQ.forEach(([a,b],i)=>{const k=clamp(t*1.6-i*.22),s=k&&back(k),w=Math.sin(t*1.5+i)*2;i%3==2?flower(x,a+w,b,34*s,"#fff",i):rose(x,a+w,b,34*s,["#ff2f7d","#e0115f","#ff7aa8"][i%3])});
+ const poly=(p,a,b)=>{const g=x.createLinearGradient(80,280,280,450);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.beginPath();p.forEach(q=>x.lineTo(...q));x.fill()};
+ poly([[62,245],[180,330],[200,465],[150,455]],"#f8bbd0","#ec407a");poly([[298,245],[180,330],[160,465],[210,455]],"#fce4ec","#f06292");poly([[105,295],[180,335],[255,295],[205,460],[155,460]],"#f48fb1","#ad1457");
+ [-1,1].forEach(d=>{oval(x,180+d*28,385,28,15,"#ffd54f",d*.35);oval(x,180+d*28,385,14,6,"#c79100",d*.35);poly([[180,388],[180+d*45,455],[180+d*22,450]],"#ffe082","#ffb300")});oval(x,180,386,11,11,"#ffca28");
+ for(let i=0;i<14;i++)text(x,"✦",R(i)*340+10,R(i+4)*200+40,8+8*Math.abs(Math.sin(t*3+i)),"#fff")}
+function balloon(x,px,py,r,col){x.strokeStyle="#fff";x.lineWidth=1.5;x.beginPath();x.moveTo(px,py+r*1.2);x.bezierCurveTo(px-10,py+r*1.7,px+10,py+r*2,px,py+r*2.4);x.stroke();oval(x,px,py,r,r*1.22,shine(x,px,py,r,col));oval(x,px,py+r*1.26,5,4,col);oval(x,px-r*.4,py-r*.55,r*.18,r*.32,"#ffffffaa",.6)}
+const slot=(i,n)=>180+(i-(n-1)/2)*Math.min(44,330/n),bpos=(i,n)=>{const c=Math.min(4,n),row=i/c|0,m=Math.min(c,n-row*c);return[180+(i%c-(m-1)/2)*84,70+row*98]};
+function mixName(){const n=[...first()].length,p=[...Array(n).keys()].sort(()=>Math.random()-.5);if(p.every((v,i)=>v===i))p.reverse();return p}
+function names(x,t,popped,perm,k){const L=[...first()],n=L.length;bg(x,"#3b0d4f","#e0457b");
+ L.forEach((_,i)=>{if(!popped.includes(i)){const[a,b]=bpos(i,n);balloon(x,a,b+Math.sin(t*2+i)*7,32,COL[i%2*4]);text(x,"?",a,b+12,34)}});
+ popped.forEach((_,j)=>{const a=slot(j,n)+(slot(perm[j],n)-slot(j,n))*k,b=420-Math.sin(k*PI)*(j%2?60:-40);oval(x,a,b-12,19,23,shine(x,a,b-12,20,"#ff2f7d"));text(x,L[perm[j]],a,b-2,28)});
+ if(k===1){text(x,"It's you! 🎉",180,200,44);for(let i=0;i<40;i++)oval(x,R(i)*360,(R(i+5)*480+t*90)%480,4,7,["#ffd54f","#fff","#80deea"][i%3],t*3+i)}}
+const HT=[[70,95],[180,65],[290,110]],GIFT=["A big warm hug 🤗","May all your dreams come true 🌟","A sweet chocolate treat 🍫"];
+function heart(x,px,py,s,col){x.fillStyle=shine(x,px,py,s,col);x.beginPath();x.moveTo(px,py+s*.9);x.bezierCurveTo(px-s*1.6,py-s*.1,px-s*.8,py-s*1.2,px,py-s*.35);x.bezierCurveTo(px+s*.8,py-s*1.2,px+s*1.6,py-s*.1,px,py+s*.9);x.fill();oval(x,px-s*.55,py-s*.35,s*.15,s*.27,"#ffffffaa",.7)}
+function arrowAt(x,px,py,a){x.save();x.translate(px,py);x.rotate(a);x.fillStyle="#d7a86e";x.fillRect(-3,0,6,95);x.fillStyle="#eceff1";x.beginPath();x.moveTo(0,-20);x.lineTo(13,8);x.lineTo(0,1);x.lineTo(-13,8);x.fill();heart(x,-7,88,9,"#ff2f7d");heart(x,7,88,9,"#ff2f7d");x.restore()}
+function archery(x,t,alive,a,pull,fly,gift){bg(x,"#1b0b3a","#b0306a");for(let i=0;i<40;i++)oval(x,R(i)*360,R(i+3)*480,1.5,1.5,"#fff8");
+ HT.forEach(([px,py],i)=>{if(alive[i]){const y=py+Math.sin(t*2+i*2)*10;x.strokeStyle="#fff8";x.lineWidth=1;x.beginPath();x.moveTo(px,y+28);x.lineTo(px+Math.sin(t+i)*8,y+85);x.stroke();heart(x,px,y,34,COL[i*2%5])}});
+ x.save();x.translate(180,390);x.rotate(a);x.strokeStyle="#ffb300";x.lineWidth=10;x.lineCap="round";x.beginPath();x.moveTo(-80,15);x.bezierCurveTo(-55,-45,-15,-15,0,-30);x.bezierCurveTo(15,-15,55,-45,80,15);x.stroke();x.strokeStyle="#fff";x.lineWidth=2;x.beginPath();x.moveTo(-80,15);x.lineTo(0,15+pull);x.lineTo(80,15);x.stroke();x.restore();
+ if(fly)arrowAt(x,fly.x,fly.y,a);else arrowAt(x,180-Math.sin(a)*(80-pull),390+Math.cos(a)*(pull-80),a);
+ if(pull>10){x.fillStyle="#fff9";for(let d=100;d<330;d+=22)oval(x,180+Math.sin(a)*d,390-Math.cos(a)*d,3,3,"#fff9")}
+ if(gift)text(x,gift,180,250,32)}
+const puff=document.createElement("canvas");puff.width=puff.height=64;{const y=puff.getContext("2d"),g=y.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(235,235,245,.8)");g.addColorStop(1,"rgba(235,235,245,0)");y.fillStyle=g;y.fillRect(0,0,64,64)}
+const smoke=(x,px,py,r,a)=>{x.globalAlpha=clamp(a);x.drawImage(puff,px-r,py-r,r*2,r*2);x.globalAlpha=1};
+function cake(x,t,b){bg(x,"#14031c","#66184a");oval(x,180,436,160,24,"#d9d9e3");oval(x,180,431,150,19,"#fff");x.fillStyle="#bbb";x.fillRect(160,452,40,28);
+ [250,190,130].forEach((w,i)=>{const k=clamp((t-i*.7)/.7);if(!k)return;const y=365-i*62-(1-back(k))*430,l=180-w/2,g=x.createLinearGradient(l,0,l+w,0);g.addColorStop(0,"#ad1457");g.addColorStop(.35,"#ff80ab");g.addColorStop(1,"#880e4f");
+  x.fillStyle=g;x.fillRect(l,y,w,62);oval(x,180,y+62,w/2,13,g);x.fillStyle="#fff3e0";x.fillRect(l,y+38,w,7);
+  const c=clamp((t-2.3-(2-i)*.35)/2);if(c){oval(x,180,y,w/2,15,"#4e2414");x.strokeStyle="#4e2414";x.lineCap="round";for(let j=0;j<=w/17;j++){const px=l+7+j*(w-14)/(w/17|0),e=y+Math.sqrt(Math.max(0,1-((px-180)/(w/2))**2))*13,len=(8+R(j+i*20)*30)*c;x.lineWidth=11;x.beginPath();x.moveTo(px,e-4);x.lineTo(px,e+len);x.stroke();oval(x,px,e+len,6.5,7,"#4e2414")}oval(x,150,y-4,w/6,4,"#ffffff30")}else oval(x,180,y,w/2,15,"#ffd1e1");
+  if(c>.8)for(let j=0;j<5;j++){const px=180+(j-2)*w/6;heart(x,px,y+(j%2?5:-3),8,"#e0115f")}});
+ if(t<3.6)return;const cy=241-62-(1-back(clamp((t-3.6)/.6)))*300;x.fillStyle="#fff59d";x.fillRect(174,cy,12,58);x.fillStyle="#ff4081";for(let j=0;j<4;j++)x.fillRect(174,cy+6+j*14,12,5);
+ const tip=cy-6;if(t<b&&t>4.2){const f=Math.sin(t*17)*2;smoke(x,180,tip-12,55,.3);oval(x,180+f/2,tip-13,8,17+f,"#ff9800");oval(x,180+f/3,tip-9,4.5,10,"#ffeb3b");oval(x,180,tip-4,2.5,4,"#64b5f6")}
+ const e=t-b;if(e<0)return;
+ for(let i=0;i<110;i++){const a=e-i*.025;if(a>0&&a<2.8)smoke(x,180+Math.sin(a*3.2+i*.07)*a*16+(R(i)-.5)*a*10,tip-a*62,3+a*11,.45*(1-a/2.8))}
+ const name=first(),to=pts(name,75);to.forEach(([px,py],i)=>{const k=clamp((e-1.2-R(i)*1.2)/1.6),m=k*k*(3-2*k);if(k)smoke(x,180+Math.sin(i+e*2)*40*(1-m)+(px-180)*m+Math.sin(e*2+i)*1.5,150+(py-150)*m+Math.cos(e+i)*1.5,11-5*m,.5*k)})}
+function photo(x,i,px,py,w,h){const s=Math.max(w/i.width,h/i.height),sw=w/s,sh=h/s;x.drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,px,py,w,h)}
+/* screens */
+function stage(title,sub){show(`<h2>${title}</h2><p>${sub||""}</p><canvas id="c"></canvas>`);const c=$("c");c.width=720;c.height=960;c.style.width=Math.min(W,(innerHeight-190)*.75)+"px";c.style.borderRadius="22px";const x=c.getContext("2d");x.scale(2,2);return[c,x]}
+const loop=f=>{const t0=performance.now();(function d(n){f(Math.max(0,(n-t0)/1000));raf=requestAnimationFrame(d)})(t0)};
+const pos=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*480/r.height]};
+function flowers(){const[,x]=stage("A garden blooms for you");let done;loop(t=>{tree(x,t);if(t>7.5&&!done){done=1;chime();nextBtn()}})}
 function scratch(){show(`<h2>Scratch to reveal 🎁</h2><div class="card"><img src="data:image/jpeg;base64,${D.photos[rnd(D.photos.length)|0]}" alt=""><b>Happy Birthday!</b><canvas id="c" width="320" height="400"></canvas></div>`);
- const c=$("c"),x=c.getContext("2d");x.fillStyle="#d4a5b8";x.fillRect(0,0,320,400);x.fillStyle="#fff";x.font="bold 30px sans-serif";x.textAlign="center";x.fillText("✨ Scratch here ✨",160,200);x.globalCompositeOperation="destination-out";let n=0;
- c.onpointermove=c.onpointerdown=e=>{if(!e.buttons)return;const r=c.getBoundingClientRect();x.beginPath();x.arc((e.clientX-r.left)*320/r.width,(e.clientY-r.top)*400/r.height,28,0,7);x.fill();if(++n%4==0)tone(200+rnd(300),.04,"sawtooth",.04);
-  if(n%10==0){const d=x.getImageData(0,0,320,400).data;let k=0;for(let i=3;i<d.length;i+=64)if(!d[i])k++;if(k>d.length/64*.5){c.remove();chime();burst(innerWidth/2,innerHeight/2);nextBtn()}}}}
-function bouquet(){show(`<h2>A bouquet for you 💐</h2><p>Tap the flowers</p><div class="bq"><div class="wrap"></div>${["🌹","🌷","🌸","🌺","🌻","🌼","🌹","🌷","🌸"].map((f,i)=>`<button style="left:${[30,110,190,55,135,210,85,165,120][i]}px;top:${[70,30,70,120,95,130,170,175,135][i]}px;animation-delay:${i*.2}s">${f}</button>`).join("")}</div>`);
- $("s").querySelectorAll(".bq button").forEach(b=>b.onclick=e=>{b.classList.toggle("big");tone(500+rnd(600),.3,"triangle");burst(e.clientX,e.clientY)});nextBtn()}
-function balloons(){show(`<h2>Your name in the sky 🎈</h2><div class="row">${[...D.wish].filter(c=>c.trim()).map((c,i)=>`<div class="bl" style="animation-delay:-${i*.3}s">${esc(c.toUpperCase())}</div>`).join("")}</div>`);nextBtn()}
-function arrow(){show(`<h2>Break the hearts 🏹</h2><p>Drag the arrow to aim, pull down and release</p><div id="range">${["A big hug 🤗","A wish: may all your dreams come true 🌟","A chocolate treat 🍫"].map((g,i)=>`<div class="ht" data-g="${g}" style="left:${4+i*34}%;animation-delay:-${i*.6}s">💗</div>`).join("")}<div id="arrow">⬆️<br>🏹</div></div><h2 id="gift"></h2>`);
- const a=$("arrow");let s,dx=0,dy=0,left=3,fly=false;
- a.onpointerdown=e=>{if(fly)return;s=[e.clientX-dx,e.clientY];a.setPointerCapture(e.pointerId);tone(150,.2,"sawtooth",.1,0,300)};
- a.onpointermove=e=>{if(!s)return;const m=$("range").offsetWidth/2-30;dx=Math.max(-m,Math.min(m,e.clientX-s[0]));dy=Math.max(0,Math.min(80,e.clientY-s[1]));a.style.transform=`translate(${dx}px,${dy}px)`};
- a.onpointerup=()=>{if(!s)return;s=null;if(dy<25){dy=0;a.style.transform=`translate(${dx}px,0)`;return}fly=true;tone(900,.4,"sawtooth",.15,0,200);let y=dy;const reset=()=>{fly=false;dy=0;a.style.transform=`translate(${dx}px,0)`};
-  (function go(){y-=14;a.style.transform=`translate(${dx}px,${y}px)`;const r=a.getBoundingClientRect(),mid=r.left+r.width/2;
-   for(const h of $("s").querySelectorAll(".ht")){const b=h.getBoundingClientRect();if(mid>b.left&&mid<b.right&&r.top<b.bottom){pop();burst(mid,b.top+30);$("gift").textContent=h.dataset.g;h.remove();if(!--left)nextBtn();return reset()}}
-   if(y>-420)raf=requestAnimationFrame(go);else reset()})()}}
+ const c=$("c"),x=c.getContext("2d"),g=x.createLinearGradient(0,0,320,400);g.addColorStop(0,"#f8bbd0");g.addColorStop(.5,"#d4a017");g.addColorStop(1,"#ec407a");x.fillStyle=g;x.fillRect(0,0,320,400);text(x,"✨ Scratch here ✨",160,205,34);x.globalCompositeOperation="destination-out";let n=0;
+ c.onpointermove=c.onpointerdown=e=>{if(!e.buttons)return;const r=c.getBoundingClientRect();x.beginPath();x.arc((e.clientX-r.left)*320/r.width,(e.clientY-r.top)*400/r.height,28,0,7);x.fill();
+  if(++n%10==0){const d=x.getImageData(0,0,320,400).data;let k=0;for(let i=3;i<d.length;i+=64)if(!d[i])k++;if(k>d.length/64*.5){c.remove();chime();burst(innerWidth/2,innerHeight/2);nextBtn()}}}}
+function bouquetPage(){const[c,x]=stage("A bouquet for you 💐","Tap it for sparkles");loop(t=>bouquet(x,t));c.onpointerdown=e=>{tone(500+rnd(600),.3,"triangle");burst(e.clientX,e.clientY)};later(nextBtn,2500)}
+function balloons(){const[c,x]=stage("Pop to find your name 🎈"),n=[...first()].length,perm=mixName(),popped=[];let now=0,at=0;
+ loop(t=>{now=t;names(x,t,popped,perm,at?clamp((t-at-.5)/1.2):0)});
+ c.onpointerdown=e=>{const[px,py]=pos(c,e);for(let i=0;i<n;i++){const[a,b]=bpos(i,n);if(!popped.includes(i)&&Math.hypot(px-a,py-b)<42){popped.push(i);pop();burst(e.clientX,e.clientY);if(popped.length===n){at=now;later(chime,1700);later(nextBtn,2000)}return}}}}
+function arrow(){const[c,x]=stage("Break the hearts 🏹","Drag down, aim and release"),alive=[1,1,1];let s,a=0,pull=0,fly,gift="",now=0;
+ c.onpointerdown=e=>{if(fly)return;s=pos(c,e);c.setPointerCapture(e.pointerId);tone(150,.25,"sawtooth",.08,0,320)};
+ c.onpointermove=e=>{if(!s)return;const p=pos(c,e),dx=s[0]-p[0],dy=s[1]-p[1];pull=Math.min(75,Math.hypot(dx,dy));a=Math.max(-1,Math.min(1,Math.atan2(dx,-dy)))};
+ c.onpointerup=c.onpointercancel=()=>{if(!s)return;s=null;if(pull>25&&Math.abs(a)<1){fly={x:180,y:390};tone(900,.35,"sawtooth",.15,0,180)}pull=0};
+ loop(t=>{const dt=Math.min(.05,t-now);now=t;if(fly){fly.x+=Math.sin(a)*850*dt;fly.y-=Math.cos(a)*850*dt;HT.forEach(([px,py],i)=>{if(alive[i]&&Math.hypot(fly.x-px,fly.y-py-Math.sin(t*2+i*2)*10)<40){alive[i]=0;gift=GIFT[i];pop();chime();const r=c.getBoundingClientRect();burst(r.left+px*r.width/360,r.top+py*r.height/480);if(!alive.some(v=>v))later(nextBtn,800)}});if(fly.y<-100||fly.x<-100||fly.x>460){fly=null;a=0}}
+  archery(x,t,alive,a,pull,fly,gift)})}
 function letter(){show(`<h2>A letter for you</h2><button class="env" aria-label="Open letter">💌</button><p>Tap to unfold</p>`);
  $("s").querySelector(".env").onclick=()=>{chime();show(`<div class="paper" id="p"></div>`);
   const text=[...`Dear ${D.wish},\n\nHappy Birthday! 🎂 Today is all about you. May your smile stay bright, your dreams grow bigger and every day bring you a reason to be happy. Thank you for being so special.\n\nWith love,\n${D.from} ❤️`];let i=0;
   (function type(){$("p").style.whiteSpace="pre-wrap";$("p").textContent=text.slice(0,++i).join("")+(i<text.length?"✍️":"");if(i%3==0)tone(1200,.03,"square",.03);if(i<text.length)later(type,55);else nextBtn()})()}}
 function gallery(){show(`<h2>Our beautiful memories</h2>${D.photos.map((p,i)=>`<figure><img src="data:image/jpeg;base64,${p}" alt="Memory ${i+1}"></figure>`).join("")}`);nextBtn()}
-function cake(){show(`<h2 id="ct">Your cake is coming…</h2><button id="cake" aria-label="Blow the candle"><div class="candle" id="cd"></div>${[120,180,240].map((w,i)=>`<div class="layer" style="width:${w}px;animation-delay:${(2-i)*.7}s"></div>`).join("")}</button><h1 id="nm" hidden>${esc(D.wish)} 💖</h1>`);
- [0,700,1400,2400].forEach(t=>later(()=>tone(180,.2,"sine",.4,0,60),t+500));later(()=>$("ct").textContent="Make a wish and tap to blow 🕯️",3300);
- later(()=>$("cake").onclick=()=>{$("cake").onclick=null;$("cd").classList.add("off");tone(900,.7,"sawtooth",.1,0,80);const r=$("cd").getBoundingClientRect();
-  for(let i=0;i<14;i++)later(()=>{const p=document.createElement("span");p.className="smoke";p.textContent="☁️";p.style.cssText=`left:${r.left-18}px;top:${r.top-50}px;--x:${rnd(120)-60}px`;document.body.append(p);setTimeout(()=>p.remove(),2500)},i*120);
-  $("nm").hidden=false;$("ct").textContent="Your wish is on its way! 🌟";later(()=>{chime();nextBtn()},3500)},3300)}
-function finale(){show(`<h1>Happy Birthday,<br>${esc(D.wish)}! 🎉</h1><button onclick="thanks()">💌 Say thank you to ${esc(D.from)}</button><button id="vb" onclick="video()">🎬 Generate video</button><p id="vs"></p><button onclick="page=0;next()">↻ Replay</button><button onclick="out()">Logout</button>`)}
-function thanks(){const t=`Dear ${D.from},\n\nThank you so much for this beautiful birthday surprise! 🥹💖 It made my day truly special. 🎂✨\n\nWith love,\n${D.wish}`;
+function cakePage(){const[c,x]=stage("Your birthday cake 🎂","");let b=1e9,now=0,done;
+ [0,700,1400].forEach(d=>later(()=>tone(180,.25,"sine",.4,0,60),d+450));later(()=>c.previousElementSibling.textContent="Make a wish and tap to blow the candle 🕯️",4400);
+ loop(t=>{now=t;cake(x,t,b);if(t>b+4.5&&!done){done=1;chime();nextBtn()}});
+ c.onpointerdown=()=>{if(now>4.4&&b>1e8){b=now;tone(900,.8,"sawtooth",.1,0,80)}}}
+function finale(){show(`<h1>Happy Birthday,<br>${esc(D.wish)}! 🎉</h1><button onclick="thanks()">💌 Say thank you to ${esc(D.from)}</button><button id="vb" onclick="video()">🎬 Make thank-you status video</button><p id="vs"></p><button onclick="page=0;next()">↻ Replay</button><button onclick="out()">Logout</button>`)}
+function thanks(){const t=`Thank you, ${D.from}, for this beautiful gift! 🎁💖\n\nThe flowers, the memories, the cake... I loved every moment. It made my birthday truly special. ✨\n\nWith love,\n${D.wish}`;
  show(`<div class="paper" style="white-space:pre-wrap">${esc(t)}</div><button id="wa">Send on WhatsApp</button><button onclick="finale()">Done</button>`);$("wa").onclick=()=>open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}
 async function video(){if(rec)return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return $("vs").textContent="This browser cannot create videos. Please try Chrome.";
- rec=true;$("vb").disabled=true;
+ rec=true;$("vb").disabled=true;await document.fonts.load("700 30px 'Dancing Script'");
  const imgs=await Promise.all(D.photos.map(p=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src="data:image/jpeg;base64,"+p})));
- const c=document.createElement("canvas");c.width=720;c.height=1280;const x=c.getContext("2d"),st=c.captureStream(30),dest=ac.createMediaStreamDestination();master.connect(dest);st.addTrack(dest.stream.getAudioTracks()[0]);
- const type=["video/mp4","video/webm"].find(t=>MediaRecorder.isTypeSupported(t)),m=new MediaRecorder(st,{mimeType:type}),parts=[],end=6+imgs.length*2.5,t0=performance.now();
+ const off=document.createElement("canvas");off.width=720;off.height=960;const o=off.getContext("2d");o.scale(2,2);
+ const cover=document.createElement("canvas");cover.width=360;cover.height=480;const k=cover.getContext("2d");k.fillStyle="#d4a017";k.fillRect(30,40,300,400);text(k,"✨ Scratch ✨",180,250,40);k.globalCompositeOperation="destination-out";
+ const perm=mixName(),n=perm.length,letter=`Dear ${D.wish},|Happy Birthday! 🎂|May your smile stay bright|and your dreams grow bigger.|Thank you for being so special.|With love,|${D.from} ❤️`;
+ const thank=t=>{bg(o,"#4a0d4e","#ff5c8d");[40,320,80,290].forEach((px,i)=>balloon(o,px,480-(t*60+i*90)%560,24,COL[i]));text(o,"Thank you",180,150,62);text(o,D.from,180,245,76,"#ffe082");text(o,"for this beautiful gift 🎁",180,320,34);text(o,"— "+D.wish,180,390,28)};
+ const S=[[4,thank],[9,t=>tree(o,t)],
+  [4,t=>{bg(o,"#ffe3ec","#ff9fbe");photo(o,imgs[0],30,40,300,400);text(o,"Happy Birthday!",180,420,40);for(let j=0;j<8;j++){const q=t*45+j;if(j<q){k.beginPath();k.arc(40+R(q|0)*280,50+((q|0)%9)*47,34,0,7);k.fill()}}if(t<3)o.drawImage(cover,0,0)}],
+  [4,t=>bouquet(o,t)],
+  [5,t=>{const m=Math.min(n,t/2.6*n|0);names(o,t,[...Array(m).keys()],perm,clamp((t-3)/1.2))}],
+  [4,t=>{const h=Math.min(2,t|0),f=t%1,[px,py]=HT[h],a=Math.atan2(px-180,390-py),d=Math.hypot(px-180,390-py);archery(o,t,HT.map((_,i)=>t<3&&(i>h||(i===h&&f<.8))),t<3?a:0,f<.45&&t<3?f*150:0,f>=.45&&f<.8&&t<3?{x:180+Math.sin(a)*d*(f-.45)/.35,y:390-Math.cos(a)*d*(f-.45)/.35}:null,t>3?"Little gifts, big love":"")}],
+  [5,t=>{bg(o,"#ffe3ec","#ffb6cf");o.fillStyle="#fffaf0";o.fillRect(25,60,310,370);let left=t*40;letter.split("|").forEach((l,i)=>{const c=[...l];text(o,c.slice(0,Math.max(0,left|0)).join(""),180,110+i*48,27,"#7a0f3f");left-=c.length})}],
+  [imgs.length*1.3,t=>{const i=Math.min(imgs.length-1,t/1.3|0),z=(t%1.3)*6;bg(o,"#ff9fbe","#ad1457");o.save();o.translate(180,240);o.rotate(i%2?.04:-.04);o.fillStyle="#fff";o.fillRect(-150-z,-195-z,300+2*z,390+2*z);photo(o,imgs[i],-138-z,-183-z,276+2*z,340+2*z);o.restore()}],
+  [10,t=>cake(o,t,5)],[4,thank]];
+ const c=document.createElement("canvas");c.width=720;c.height=1280;const x=c.getContext("2d"),st=c.captureStream(30),dest=ac.createMediaStreamDestination();ac.resume();master.connect(dest);st.addTrack(dest.stream.getAudioTracks()[0]);
+ const type=["video/mp4","video/webm"].find(t=>MediaRecorder.isTypeSupported(t)),m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:4e6}),parts=[],total=S.reduce((a,s)=>a+s[0],0),name="thank-you."+(type.includes("mp4")?"mp4":"webm"),t0=performance.now();let last=-1;
  m.ondataavailable=e=>parts.push(e.data);
- m.onstop=()=>{master.disconnect(dest);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(parts,{type}));a.download="birthday."+(type.includes("mp4")?"mp4":"webm");a.click();rec=false;if($("vs")){$("vs").textContent="Video saved to your downloads ✅";$("vb").disabled=false}};
- const say=(t,y,s)=>{x.font=`700 ${s}px 'Dancing Script'`;x.textAlign="center";x.fillStyle="#7a0f3f";x.fillText(t,360,y,680)};
- m.start();(function draw(){const t=(performance.now()-t0)/1000;x.fillStyle="#ffc2d6";x.fillRect(0,0,720,1280);
-  for(let i=0;i<30;i++){x.font="34px serif";x.fillText(i%2?"🌸":"💕",(i*137)%720,(i*89+t*120)%1320)}
-  if(t<3){say("Happy Birthday",560,100);say(D.wish+" 💖",700,90)}
-  else if(t<end-3){const k=(t-3)/2.5|0,i=imgs[Math.min(k,imgs.length-1)],z=1+((t-3)%2.5)*.03,s=Math.max(600/i.width,800/i.height);x.fillStyle="#fff";x.fillRect(40,200,640,860);x.save();x.beginPath();x.rect(60,220,600,800);x.clip();x.drawImage(i,360-i.width*s*z/2,620-i.height*s*z/2,i.width*s*z,i.height*s*z);x.restore();say("Our memories",140,70)}
-  else{say("🎂",520,200);say("With love, "+D.from,760,80)}
-  if($("vs"))$("vs").textContent=`Creating video… ${Math.min(99,t/end*100|0)}% (keep this screen open)`;
-  if(t<end)requestAnimationFrame(draw);else m.stop()})()}
-const PAGES=[start,flowers,scratch,bouquet,balloons,arrow,letter,gallery,cake,finale];
+ m.onstop=()=>{master.disconnect(dest);rec=false;const file=new File(parts,name,{type}),a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;a.click();if(!$("vs"))return;$("vs").textContent="Video saved ✅";$("vb").disabled=false;
+  if(navigator.canShare?.({files:[file]})&&!$("sh")){$("vs").insertAdjacentHTML("afterend",'<button id="sh">📲 Share to status</button>');$("sh").onclick=()=>navigator.share({files:[file]}).catch(()=>{})}};
+ m.start();(function draw(){const t=(performance.now()-t0)/1000;let u=t,i=0;while(i<S.length-1&&u>=S[i][0])u-=S[i++][0];if(i!==last){last=i;chime()}
+  S[i][1](Math.min(u,S[i][0]));x.fillStyle="#2a0620";x.fillRect(0,0,720,1280);x.drawImage(off,0,160);text(x,"A gift from "+D.from,360,105,54);text(x,"Specialwishes.in 💖",360,1215,44);
+  if($("vs"))$("vs").textContent=`Creating video… ${Math.min(99,t/total*100|0)}% (keep this screen open)`;
+  if(t<total)requestAnimationFrame(draw);else m.stop()})()}
+const PAGES=[start,flowers,scratch,bouquetPage,balloons,arrow,letter,gallery,cakePage,finale];
 /* load */
 (async()=>{let s,p=0;try{s=JSON.parse(localStorage.getItem("sw_login"))}catch(e){}
  if(!s)return out();
