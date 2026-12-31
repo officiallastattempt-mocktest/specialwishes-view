@@ -126,15 +126,17 @@ function finale(){const[c,x]=stage("");run(c,x,(t,w)=>sky(x,t,w));$("s").insertA
 function thanks(){const t=`Thank you, ${D.from}, for this beautiful gift! It made my birthday truly special.\n\nWith love,\n${D.wish}`;show(`<div class="stagev"><h2 style="white-space:pre-wrap">${esc(t)}</h2><button id="wa">Send on WhatsApp</button><button onclick="finale()">Back</button></div>`);$("wa").onclick=()=>open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}
 async function video(){if(rec)return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return $("vs").textContent="Please use Chrome to create the video.";rec=true;$("vb").disabled=true;ac.resume();await document.fonts.load("40px 'Great Vibes'");
  const imgs=await Promise.all(D.photos.map(p=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src="data:image/jpeg;base64,"+p})));
- const c=document.createElement("canvas");c.width=720;c.height=1280;const x=c.getContext("2d"),k=1280/H,w=720/k;x.scale(k,k);
+
+
+cancelAnimationFrame(raf);const c=document.createElement("canvas");c.width=540;c.height=960;const x=c.getContext("2d"),k=960/H,w=540/k;x.scale(k,k);
  const thank=t=>{fire(x,t,w,"");text(x,"Thank you",w/2,230,76);text(x,D.from,w/2,340,88,"#ffe9a8");text(x,"for this beautiful gift",w/2,420,38);text(x,D.wish,w/2,520,42,"#ff9fc0")};
  const pic=(i,t,title)=>{sky(x,t,w);x.save();x.translate(w/2,340);x.rotate((i%2?1:-1)*.05+Math.sin(t)*.015);x.fillStyle=CR;x.fillRect(-140,-190,280,390);photo(x,imgs[i],-128,-178,256,340);x.restore();for(let j=0;j<14;j++)glow(x,w/2-150+j*23,130+Math.sin(j/2)*12,7+4*Math.abs(Math.sin(t*3+j)),P[j%5]);text(x,title,w/2,610,52)};
- const S=[[4,thank],[4,t=>note(x,t,w,1)],[7,t=>fire(x,t,w,first())],[5,t=>archery(x,t,w,BP.map((_,i)=>t<i*.8+.8),0,0,null,MSG[Math.min(4,t/.8|0)])],[4,t=>bouquet(x,t,w)],[3,t=>pic(0,t,"Happy Birthday")],[imgs.length*1.3,t=>pic(Math.min(imgs.length-1,t/1.3|0),t,"Our memories")],[13,t=>cake(x,t,w,3,first())],[4,thank]];
+ const S=[[4,thank],[4,t=>note(x,t,w,1)],[7,t=>fire(x,t,w,first())],[5,t=>{const i=Math.min(4,t|0),f=t-i,[px,py]=bpos(i,t,w),a=Math.atan2(px-w/2,585-py),d=Math.hypot(px-w/2,585-py),q=cl((f-.5)/.3);archery(x,t,w,BP.map((_,j)=>j>i||(j===i&&q<1)),a,f<.5?f*160:0,f>=.5&&q<1?{x:w/2+Math.sin(a)*d*q,y:585-Math.cos(a)*d*q}:null,q<1?(i?MSG[i-1]:""):MSG[i])}],[4,t=>bouquet(x,t,w)],[3,t=>pic(0,t,"Happy Birthday")],[imgs.length*1.3,t=>pic(Math.min(imgs.length-1,t/1.3|0),t,"Our memories")],[13,t=>cake(x,t,w,3,first())],[4,thank]];
  const st=c.captureStream(30),dest=ac.createMediaStreamDestination();master.connect(dest);st.addTrack(dest.stream.getAudioTracks()[0]);
- const type=["video/mp4","video/webm"].find(t=>MediaRecorder.isTypeSupported(t)),m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:4e6}),parts=[],total=S.reduce((a,s)=>a+s[0],0),t0=performance.now();
+ const type=["video/mp4","video/webm"].find(t=>MediaRecorder.isTypeSupported(t)),m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:2.5e6}),parts=[],total=S.reduce((a,s)=>a+s[0],0),t0=performance.now();
  m.ondataavailable=e=>parts.push(e.data);
  m.onstop=()=>{master.disconnect(dest);rec=false;if(!$("pv"))return;const u=URL.createObjectURL(new Blob(parts,{type}));$("pv").innerHTML=`<video src="${u}" controls playsinline></video><br><a class="dl" href="${u}" download="thank-you.${type.includes("mp4")?"mp4":"webm"}">Download video</a>`;$("vs").textContent="Your video is ready";$("vb").disabled=false};
- m.start();(function draw(){const t=(performance.now()-t0)/1000;let u=t,i=0;while(i<S.length-1&&u>=S[i][0])u-=S[i++][0];S[i][1](Math.min(u,S[i][0]));
+ let last=0;m.start();(function draw(now=0){if(now&&now-last<32)return requestAnimationFrame(draw);last=now;const t=(performance.now()-t0)/1000;let u=t,i=0;while(i<S.length-1&&u>=S[i][0])u-=S[i++][0];S[i][1](Math.min(u,S[i][0]));
   if($("vs"))$("vs").textContent=`Creating video ${Math.min(99,t/total*100|0)}%. Keep this screen open.`;if(t<total)requestAnimationFrame(draw);else m.stop()})()}
 const PAGES=[start,notePage,firePage,post,arrowPage,vasePage,scratch,gallery,cakePage,finale];
 /* load */
