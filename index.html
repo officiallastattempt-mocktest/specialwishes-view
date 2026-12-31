@@ -20,7 +20,7 @@ const API="https://script.google.com/macros/s/AKfycbxVW36o4Z_MvGgjxMb5sD22nS8MT3
 const PAGES={"Pink Heart Blossom":"pink-heart-blossom.html","Golden Aurora":"golden-aurora.html", "Moonlit Lantern Lagoon":"moonlit-lantern-lagoon.html"};
 const $=i=>document.getElementById(i);
 async function login(id,dob){
- $("msg").textContent="Check ho raha hai…";$("go").disabled=true;
+ $("msg").textContent="Please Wait ....";$("go").disabled=true;
  try{const r=await(await fetch(API,{method:"POST",body:JSON.stringify({action:"view",id,dob})})).json();
   if(!r.ok){if(/galat|expire/.test(r.error))localStorage.removeItem("sw_login");throw Error(r.error)}
   localStorage.setItem("sw_login",JSON.stringify({id,dob}));
